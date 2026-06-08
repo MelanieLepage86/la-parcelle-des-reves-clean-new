@@ -6,12 +6,14 @@
           <h2 class="mb-3 text-center"><%= artwork.title %></h2>
           <p class="mb-4" style="font-size: 2rem; text-align: justify;">
             <%= simple_format(
-                  sanitize(
-                    artwork.description,
-                    tags: %w(a strong em),
-                    attributes: %w(href target rel)
-                  )
-                ) %>
+                sanitize(
+                  @artwork.description,
+                  tags: %w(a strong em),
+                  attributes: %w(href target rel)
+                ),
+                {},
+                sanitize: false
+              ) %>
           </p>
 
           <% if artwork.prestation_pdf.attached? %>

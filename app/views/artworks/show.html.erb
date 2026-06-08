@@ -31,13 +31,17 @@
 
     <div class="col-md-6">
       <h2 class="mb-3"><%= @artwork.title %></h2>
-      <p class="mb-3"><%= simple_format(
-      sanitize(
-        @artwork.description,
-        tags: %w(a strong em),
-        attributes: %w(href target rel)
-      )
-    ) %></p>
+      <p class="mb-3">
+        <%= simple_format(
+          sanitize(
+            artwork.description,
+            tags: %w(a strong em),
+            attributes: %w(href target rel)
+          ),
+          {},
+          sanitize: false
+        ) %>
+      </p>
       <p class="mb-4 fw-bold fs-5">Prix : <%= number_to_currency(@artwork.price, unit: "€") %></p>
 
       <div class="text-center mt-4">
