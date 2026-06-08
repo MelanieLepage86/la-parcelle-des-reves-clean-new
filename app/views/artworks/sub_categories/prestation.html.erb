@@ -9,7 +9,7 @@
                   sanitize(
                     artwork.description,
                     tags: %w(a strong em),
-                    attributes: %w(href target)
+                    attributes: %w(href target rel)
                   )
                 ) %>
           </p>
@@ -18,7 +18,7 @@
             <p class="mb-4 text-center" style="font-size: 1.4rem;">
               Découvrez nos offres
               <%= link_to "ICI",
-                          url_for(artwork.prestation_pdf),
+                          rails_blob_path(artwork.prestation_pdf, disposition: "inline"),
                           target: "_blank",
                           rel: "noopener",
                           class: "fw-bold text-decoration-underline" %>
