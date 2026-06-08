@@ -76,7 +76,10 @@ class ArtworksController < ApplicationController
   def edit; end
 
   def update
+    remove_pdf = params.dig(:artwork, :remove_prestation_pdf) == "1"
+
     if @artwork.update(artwork_params)
+      @artwork.prestation_pdf.purge if remove_pdf && params.dig(:artwork, :prestation_pdf).blank?
       redirect_to parmatouze1317_path, notice: "Mise à jour réussie."
     else
       render :edit
@@ -99,6 +102,6 @@ class ArtworksController < ApplicationController
   end
 
   def artwork_params
-    params.require(:artwork).permit(:title, :description, :price, :category, :sub_category, :shipping_category, :published, images: [])
+    params.require(:artwork).permit(:title, :description, :price, :category, :sub_category, :shipping_category, :published, :sold, :prestation_pdf, :remove_prestation_pdf, images: [])
   end
 end

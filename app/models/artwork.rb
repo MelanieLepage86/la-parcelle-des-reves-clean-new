@@ -4,6 +4,8 @@ class Artwork < ApplicationRecord
   has_many :orders, through: :order_items
 
   has_many_attached :images
+  has_one_attached :prestation_pdf
+  attr_accessor :remove_prestation_pdf
 
   scope :published, -> { where(published: true) }
 

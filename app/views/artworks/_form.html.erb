@@ -51,7 +51,32 @@
                 as: :boolean,
                 input_html: { checked: artwork.published.nil? ? true : artwork.published } %>
 
+    <%= f.input :sold,
+                label: "Marquer comme vendu ?",
+                as: :boolean,
+                hint: "À cocher si l’œuvre a été vendue hors du site." %>
+
     <%= f.input :images, label: "Images", as: :file, input_html: { multiple: true } %>
+
+        <%= f.input :prestation_pdf,
+                label: "PDF de prestation",
+                as: :file,
+                hint: "Optionnel : ajoute un PDF pour les prestations.",
+                input_html: { accept: "application/pdf" } %>
+
+    <% if artwork.prestation_pdf.attached? %>
+      <p class="mt-2">
+        PDF actuel :
+        <%= link_to artwork.prestation_pdf.filename.to_s,
+                    url_for(artwork.prestation_pdf),
+                    target: "_blank",
+                    rel: "noopener" %>
+      </p>
+
+      <%= f.input :remove_prestation_pdf,
+                  as: :boolean,
+                  label: "Supprimer le PDF actuel" %>
+    <% end %>
 
     <% if artwork.images.attached? %>
       <div class="row mt-3">

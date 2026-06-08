@@ -14,6 +14,17 @@
                 ) %>
           </p>
 
+          <% if artwork.prestation_pdf.attached? %>
+            <p class="mb-4 text-center" style="font-size: 1.4rem;">
+              Découvrez nos offres
+              <%= link_to "ICI",
+                          url_for(artwork.prestation_pdf),
+                          target: "_blank",
+                          rel: "noopener",
+                          class: "fw-bold text-decoration-underline" %>
+            </p>
+          <% end %>
+
           <div class="text-center">
             <%= link_to "Contactez-nous", new_contact_path, class: "btn btn-custom px-4 py-2 mb-3", style: "font-size: 1.2rem;" %>
           </div>
