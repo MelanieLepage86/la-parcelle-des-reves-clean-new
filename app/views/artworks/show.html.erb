@@ -34,7 +34,7 @@
       <p class="mb-3">
         <%= simple_format(
           sanitize(
-            artwork.description,
+            @artwork.description,
             tags: %w(a strong em),
             attributes: %w(href target rel)
           ),

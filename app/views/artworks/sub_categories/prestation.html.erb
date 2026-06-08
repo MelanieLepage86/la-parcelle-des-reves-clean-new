@@ -7,7 +7,7 @@
           <p class="mb-4" style="font-size: 2rem; text-align: justify;">
             <%= simple_format(
                 sanitize(
-                  @artwork.description,
+                  artwork.description,
                   tags: %w(a strong em),
                   attributes: %w(href target rel)
                 ),
