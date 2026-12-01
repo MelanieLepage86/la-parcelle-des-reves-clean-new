@@ -33,7 +33,7 @@
         <tbody>
           <tr>
             <th scope="row">Total des œuvres</th>
-            <td><%= number_to_currency(@order.order_items.sum(&:unit_price), unit: "€") %></td>
+            <td><%= number_to_currency(@order.order_items.sum(&:subtotal), unit: "€") %></td>
           </tr>
           <tr>
             <th scope="row">Frais de port</th>

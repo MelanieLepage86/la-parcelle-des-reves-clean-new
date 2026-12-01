@@ -55,7 +55,7 @@ class WebhooksController < ApplicationController
     # --- 🔸 Transferts pour chaque artiste ---
     order.order_items.includes(:artwork).each do |item|
       artist = item.artwork.user
-      amount = (item.unit_price.to_f * 100).to_i
+      amount = (item.subtotal * 100).round
 
       next if artist.stripe_account_id.blank?
       next if amount <= 0
