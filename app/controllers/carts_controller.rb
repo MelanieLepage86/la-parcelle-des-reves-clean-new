@@ -78,6 +78,7 @@ class CartsController < ApplicationController
       )
     end
 
+    remember_guest_order(@order)
     session[:cart] = []  # Vide le panier après la création de la commande
     redirect_to checkout_payment_cart_path(id: @order.id)
   rescue ActiveRecord::RecordInvalid => e
@@ -88,7 +89,7 @@ class CartsController < ApplicationController
   end
 
   def checkout_payment
-    @order = Order.find(params[:id])
+    @order = find_guest_order
 
     if @order.stripe_payment_intent_id.blank?
       payment_intent = Stripe::PaymentIntent.create(
@@ -114,7 +115,7 @@ class CartsController < ApplicationController
   end
 
   def payment_intent
-    order = Order.find(params[:id])
+    order = find_guest_order
 
     if order.stripe_payment_intent_id.present?
       payment_intent = Stripe::PaymentIntent.retrieve(order.stripe_payment_intent_id)

@@ -3,26 +3,13 @@ class WebhooksController < ApplicationController
   skip_before_action :verify_authenticity_token, only: [:stripe]
 
   def stripe
-    # Log complet des headers
-    Rails.logger.info "🔍 Headers reçus : #{request.headers.env.select { |k,_v| k.start_with?('HTTP_') || k == 'CONTENT_TYPE' }}"
+    event = Stripe::Webhook.construct_event(
+      request.body.read,
+      request.headers['Stripe-Signature'],
+      ENV['STRIPE_WEBHOOK_SECRET']
+    )
 
-    sig_header = request.headers['Stripe-Signature']
-    Rails.logger.info "🔍 Stripe-Signature header: #{sig_header.inspect}"
-
-    payload = request.body.read
-    Rails.logger.info "🔍 Payload reçu (preview 500 chars) : #{payload[0..500]}"
-
-    begin
-      event = Stripe::Webhook.construct_event(
-        payload,
-        sig_header,
-        ENV['STRIPE_WEBHOOK_SECRET']
-      )
-
-    Rails.logger.info "✅ Webhook Stripe vérifié avec succès : #{event.type}"
-
-    Rails.logger.info("📩 Webhook Stripe reçu : #{event['type']}")
-    Rails.logger.info("🔍 Secret utilisé (début): #{ENV['STRIPE_WEBHOOK_SECRET'][0..5]}...")
+    Rails.logger.info("📩 Webhook Stripe vérifié : #{event['id']} (#{event['type']})")
 
     # --- 🔹 Traitement des événements ---
     case event['type']
@@ -36,21 +23,20 @@ class WebhooksController < ApplicationController
       Rails.logger.info("ℹ️ Webhook non géré : #{event['type']}")
     end
 
-     head :ok
-    rescue JSON::ParserError => e
-      Rails.logger.error "❌ Payload invalide : #{e.message}"
-      head :bad_request
-    rescue Stripe::SignatureVerificationError => e
-      Rails.logger.error "❌ Erreur vérification signature Stripe : #{e.message}"
-      head :bad_request
-    end
+    head :ok
+  rescue JSON::ParserError
+    Rails.logger.warn("❌ Webhook Stripe : contenu JSON invalide")
+    head :bad_request
+  rescue Stripe::SignatureVerificationError
+    Rails.logger.warn("❌ Webhook Stripe : signature invalide")
+    head :bad_request
   end
 
   private
 
   # --- 🔹 Paiement réussi ---
   def handle_successful_payment(payment_intent)
-    Rails.logger.info("💰 Handling PaymentIntent #{payment_intent['id']} - amount: #{payment_intent['amount_received']} - metadata: #{payment_intent['metadata'].inspect}")
+    Rails.logger.info("💰 Traitement du paiement Stripe #{payment_intent['id']}")
 
     order = Order.find_by(stripe_payment_intent_id: payment_intent['id'])
 
@@ -89,7 +75,7 @@ class WebhooksController < ApplicationController
         )
         Rails.logger.info("✅ Transfert #{transfer.id} créé (#{amount} centimes) pour artiste ##{artist.id}")
       rescue Stripe::StripeError => e
-        Rails.logger.error("❌ Échec du transfert pour artiste ##{artist.id} : #{e.message}")
+        Rails.logger.error("❌ Échec du transfert pour la commande ##{order.id}, artiste ##{artist.id} (#{e.class})")
       end
     end
 
@@ -115,7 +101,7 @@ class WebhooksController < ApplicationController
           )
           Rails.logger.info("✅ Transfert frais de port (#{shipping_amount} centimes) → artiste ##{artist.id}")
         rescue Stripe::StripeError => e
-          Rails.logger.error("❌ Erreur transfert frais de port : #{e.message}")
+          Rails.logger.error("❌ Échec du transfert des frais de port pour la commande ##{order.id} (#{e.class})")
         end
       end
     end
@@ -131,7 +117,7 @@ class WebhooksController < ApplicationController
     OrderMailer.notify_artist(order).deliver_now
     Rails.logger.info("🎨 Mail envoyé à laparcelledesreves.art@gmail.com")
   rescue => e
-    Rails.logger.error("💥 Erreur handle_successful_payment: #{e.message}")
+    Rails.logger.error("❌ Échec du traitement du paiement Stripe #{payment_intent['id']} (#{e.class})")
   end
 
   # --- 🔹 Transfert confirmé ---

@@ -22,6 +22,7 @@ class OrdersController < ApplicationController
       @order.update!(shipping_cost: shipping_cost)
     end
 
+    remember_guest_order(@order)
     redirect_to order_path(@order)
   rescue ActiveRecord::RecordInvalid => e
     logger.error "Order creation failed: #{e.message}"
@@ -30,11 +31,11 @@ class OrdersController < ApplicationController
   end
 
   def show
-    @order = Order.find(params[:id])
+    @order = find_guest_order
   end
 
   def cancel
-    @order = Order.find(params[:id])
+    @order = find_guest_order
 
     if @order.status == "pending"
       @order.order_items.each do |item|

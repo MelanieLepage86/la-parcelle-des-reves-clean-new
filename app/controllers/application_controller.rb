@@ -16,6 +16,18 @@ class ApplicationController < ActionController::Base
     session[:cart] ||= []
   end
 
+  def remember_guest_order(order)
+    session[:guest_order_ids] = (Array(session[:guest_order_ids]) | [order.id.to_s]).last(20)
+  end
+
+  def find_guest_order
+    no_store
+    id = params[:id]
+    raise ActiveRecord::RecordNotFound unless Array(session[:guest_order_ids]).include?(id)
+
+    Order.find(id)
+  end
+
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [:nom, :autre_info])
   end
