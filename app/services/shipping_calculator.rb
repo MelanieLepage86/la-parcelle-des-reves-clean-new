@@ -9,9 +9,11 @@ class ShippingCalculator
     zone = ShippingZoneResolver.zone_for(@order.country)
     categorized_items = group_items_by_category
 
-    if categorized_items["categorie_4"].to_a.size >= 2
+    category_4_count = categorized_items.fetch("categorie_4", []).size
+
+    if category_4_count >= 2
       rate = ShippingRate.find_by!(zone: zone, category: 4)
-      return (rate.full_price * categorized_items["categorie_4"].size).round(2)
+      return (rate.full_price * category_4_count).round(2)
     end
 
     highest_cat = categorized_items.keys.max_by { |cat| category_order(cat) }
